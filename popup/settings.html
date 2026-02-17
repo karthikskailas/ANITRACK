@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <title>AniTrack — Settings</title>
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="settings.css" />
+</head>
+
+<body>
+
+    <!-- ── Header ──────────────────────────────── -->
+    <div class="header">
+        <div class="header-left">
+            <span class="logo">⛩</span>
+            <h1>AniTrack — Settings</h1>
+        </div>
+        <button class="btn-icon" id="btn-close" title="Back">✕</button>
+    </div>
+
+    <div class="settings-body">
+
+        <!-- ── Notion Connection ──────────────────── -->
+        <div class="settings-section">
+            <h2>Notion Connection</h2>
+
+            <div class="field">
+                <label>Integration Token <span class="req">*</span></label>
+                <div class="field-token">
+                    <input type="password" id="f-token" placeholder="ntn_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                        autocomplete="off" spellcheck="false" />
+                    <button class="btn-toggle" id="btn-eye">👁</button>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Database ID <span class="req">*</span></label>
+                <input type="text" id="f-dbid" placeholder="83b2d4f1a7c940e2b3d1f4a5c6e7f890" autocomplete="off"
+                    spellcheck="false" />
+            </div>
+        </div>
+
+        <!-- ── Defaults ───────────────────────────── -->
+        <div class="settings-section">
+            <h2>Defaults</h2>
+
+            <div class="field">
+                <label>Default Platform</label>
+                <select id="f-platform">
+                    <option value="HiAnime">HiAnime</option>
+                    <option value="AnimePahe">AnimePahe</option>
+                    <option value="Crunchyroll">Crunchyroll</option>
+                    <option value="Netflix">Netflix</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Default Language</label>
+                <select id="f-lang">
+                    <option value="Japanese">Japanese</option>
+                    <option value="English Dub">English Dub</option>
+                    <option value="Korean">Korean</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Default Status when Added</label>
+                <select id="f-defstatus">
+                    <option value="To Watch">To Watch</option>
+                    <option value="Watching">Watching</option>
+                    <option value="Watched">Watched</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- ── Notion Column Names ────────────────── -->
+        <div class="settings-section">
+            <h2>Notion Column Names</h2>
+
+            <div class="field">
+                <label>Title column</label>
+                <input type="text" id="f-titleprop" placeholder="Title" />
+            </div>
+
+            <div class="field">
+                <label>Status column</label>
+                <input type="text" id="f-statusprop" placeholder="Status" />
+            </div>
+        </div>
+
+        <!-- ── Save ───────────────────────────────── -->
+        <div class="save-row">
+            <button class="btn btn-primary" id="btn-save">Save Settings</button>
+            <span class="save-msg" id="msg"></span>
+        </div>
+
+    </div>
+
+    <script src="settings.js"></script>
+</body>
+
+</html>

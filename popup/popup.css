@@ -1,4 +1,26 @@
-/* ─── reset & base ────────────────────────────── */
+/* ═══════════════════════════════════════════════
+   popup.css — AniTrack
+   Shared styles for popup.html + settings.html
+═══════════════════════════════════════════════ */
+
+/* ─── CSS Variables ───────────────────────────── */
+:root {
+    --bg: #0c0c10;
+    --bg-card: #13131a;
+    --bg-input: #1a1a24;
+    --border: #2a2a38;
+    --accent: #e8963a;
+    --accent-dim: #7a4e1e;
+    --text: #ddd8cc;
+    --text-muted: #555570;
+    --text-label: #888898;
+    --green: #4caf78;
+    --red: #cf5858;
+    --radius: 6px;
+    --font-mono: "Courier New", Courier, monospace;
+}
+
+/* ─── Reset ───────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -8,51 +30,137 @@
 }
 
 body {
-    width: 280px;
-    min-height: 180px;
-    background: #0f0f13;
-    color: #e8e0d5;
+    width: 300px;
+    background: var(--bg);
+    color: var(--text);
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 13px;
-    padding: 0 0 12px;
+    font-size: 12.5px;
 }
 
-/* ─── header ─────────────────────────────────── */
-header {
+/* ─── Header ──────────────────────────────────── */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-card);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.header-left {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #1a1a24;
-    padding: 10px 14px;
-    border-bottom: 1px solid #2e2e40;
 }
 
 .logo {
-    font-size: 18px;
+    font-size: 17px;
 }
 
-h1 {
-    font-size: 15px;
+.header h1 {
+    font-size: 13px;
     font-weight: normal;
-    letter-spacing: 0.12em;
-    color: #c9a96e;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    color: var(--accent);
 }
 
-/* ─── data card ──────────────────────────────── */
+/* icon button (gear, close) */
+.btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 15px;
+    padding: 2px 6px;
+    border-radius: var(--radius);
+    transition: color 0.15s, background 0.15s;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.btn-icon:hover {
+    color: var(--accent);
+    background: var(--bg-input);
+}
+
+/* ─── Buttons ─────────────────────────────────── */
+.btn {
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    transition: opacity 0.15s, transform 0.1s;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: #0c0c10;
+    font-weight: bold;
+}
+
+.btn-primary:hover {
+    opacity: 0.88;
+}
+
+.btn-secondary {
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* ─── Setup Gate ──────────────────────────────── */
+.setup-gate {
+    padding: 24px 16px;
+    text-align: center;
+}
+
+.setup-gate .gate-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.setup-gate h2 {
+    font-size: 13px;
+    font-weight: normal;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+}
+
+.setup-gate p {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+/* ─── Anime Data Card ─────────────────────────── */
 .card {
     padding: 10px 14px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
 }
 
 .row {
     display: flex;
     gap: 8px;
     align-items: baseline;
-    border-bottom: 1px solid #1e1e28;
     padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
 }
 
 .row:last-child {
@@ -61,29 +169,186 @@ h1 {
 
 .label {
     flex-shrink: 0;
-    width: 62px;
-    font-size: 10px;
-    letter-spacing: 0.08em;
+    width: 64px;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #5a5a7a;
+    color: var(--text-muted);
 }
 
 .value {
-    color: #e8e0d5;
+    color: var(--text);
     font-size: 12px;
     line-height: 1.4;
     word-break: break-word;
 }
 
-/* ─── error state ────────────────────────────── */
-.error {
-    padding: 14px;
-    color: #7a5a5a;
-    font-size: 12px;
-    text-align: center;
+/* ─── Notion Status Bar ───────────────────────── */
+.notion-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    gap: 8px;
+}
+
+.status-badge {
+    font-size: 10.5px;
+    padding: 3px 9px;
+    border-radius: 99px;
     font-style: italic;
 }
 
+.status-badge.found {
+    background: #1a3a28;
+    color: var(--green);
+    border: 1px solid #2a5a3a;
+}
+
+.status-badge.not-found {
+    background: #2a1a0a;
+    color: var(--accent);
+    border: 1px solid var(--accent-dim);
+}
+
+.status-badge.error {
+    background: #2a1010;
+    color: var(--red);
+    border: 1px solid #5a2020;
+}
+
+/* ─── Error / Not-anime message ───────────────── */
+.error-msg {
+    padding: 16px 14px;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    text-align: center;
+    font-style: italic;
+    line-height: 1.6;
+}
+
+/* ─── Settings Body ───────────────────────────── */
+.settings-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.settings-section h2 {
+    font-size: 9px;
+    font-weight: normal;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* ─── Form Fields ─────────────────────────────── */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field label {
+    font-size: 10px;
+    color: var(--text-label);
+    letter-spacing: 0.06em;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 7px 9px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: var(--accent);
+}
+
+.field input::placeholder {
+    color: var(--text-muted);
+}
+
+/* token field with eye toggle */
+.field-token {
+    position: relative;
+}
+
+.field-token input {
+    padding-right: 36px;
+}
+
+.btn-toggle {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 2px;
+    line-height: 1;
+}
+
+.btn-toggle:hover {
+    color: var(--accent);
+}
+
+/* required star */
+.req {
+    color: var(--red);
+}
+
+/* save row */
+.save-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.save-msg {
+    font-size: 11px;
+    font-style: italic;
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.save-msg.visible {
+    opacity: 1;
+}
+
+.save-msg.ok {
+    color: var(--green);
+}
+
+.save-msg.fail {
+    color: var(--red);
+}
+
+/* ─── Utility ─────────────────────────────────── */
 .hidden {
-    display: none;
+    display: none !important;
 }
