@@ -1,79 +1,165 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <title>AniTrack</title>
-    <link rel="stylesheet" href="popup.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AniTrack Extension</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet" />
+    <link rel="stylesheet" href="popup.css">
 </head>
-
 <body>
 
-    <div class="header">
-        <div class="header-left">
-            <span class="logo">⛩</span>
-            <h1>AniTrack</h1>
-        </div>
-        <button class="btn-icon" id="btn-settings" title="Settings">⚙</button>
-    </div>
-
+    <!-- Setup Gate (Hidden by default, shown if no config) -->
     <div id="setup-gate" class="setup-gate hidden">
-        <div class="gate-icon">🔧</div>
+        <div class="setup-icon">🔧</div>
         <h2>Setup Required</h2>
-        <button class="btn btn-primary" id="btn-goto-settings">Open Settings</button>
+        <p style="color:var(--text-muted); margin-bottom:1rem;">Please configure your Notion settings.</p>
+        <button id="btn-goto-settings" class="btn-main">Open Settings</button>
     </div>
 
+    <!-- Main View -->
     <div id="main-view" class="hidden">
+        
+        <!-- Header -->
+        <header>
+            <div class="brand">
+                <div class="logo-box">
+                    <span class="material-symbols-outlined">play_arrow</span>
+                </div>
+                <h1>ANITRACK</h1>
+            </div>
+            <button id="btn-settings" class="btn-icon" title="Settings">
+                <span class="material-symbols-outlined">settings</span>
+            </button>
+        </header>
 
-        <div class="card" id="anime-card">
-            <div class="row">
-                <span class="label">Title</span>
-                <span id="title" class="value">Loading...</span>
+        <!-- Scrollable Content -->
+        <div style="flex: 1; overflow-y: auto;">
+            
+            <!-- Hero Image -->
+            <div class="hero">
+                <div class="hero-overlay"></div>
+                <img id="hero-image" src="" alt="Anime Cover" />
+                
+                <!-- Status Badge -->
+                <div id="notion-badge" class="status-badge badge-neutral">
+                    <span class="badge-dot"></span>
+                    <span id="badge-text">Checking...</span>
+                </div>
             </div>
-            <div class="row">
-                <span class="label">Episodes</span>
-                <span id="eps" class="value">-</span>
-            </div>
-            <div class="row">
-                <span class="label">Status</span>
-                <span id="status" class="value">-</span>
-            </div>
-            <div class="row">
-                <span class="label">Genres</span>
-                <span id="genres" class="value">-</span>
+
+            <!-- Content Body -->
+            <div class="content">
+                <!-- Title -->
+                <h2 id="title">Loading...</h2>
+                <p id="japanese-title" class="subtitle">...</p>
+
+                <!-- Metadata Grid -->
+                <div id="anime-card" class="meta-grid">
+                    
+                    <!-- Episodes -->
+                    <div class="meta-row">
+                        <div class="meta-left">
+                            <div class="icon-box">
+                                <span class="material-symbols-outlined">movie</span>
+                            </div>
+                            <div>
+                                <span class="meta-label">Episodes</span>
+                                <span id="eps" class="meta-value">-</span>
+                            </div>
+                        </div>
+                        <!-- Progress Bar (Visual only for now, logic in JS) -->
+                        <div class="progress-container">
+                             <!-- We can populate this dynamically if we have currentEp -->
+                             <span id="progress-text" class="progress-text"></span>
+                             <div class="progress-track">
+                                 <div id="progress-fill" class="progress-fill"></div>
+                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="meta-row">
+                        <div class="meta-left">
+                            <div class="icon-box">
+                                <span class="material-symbols-outlined">schedule</span>
+                            </div>
+                            <div>
+                                <span class="meta-label">Status</span>
+                                <span id="status" class="meta-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Genres -->
+                    <div class="meta-row">
+                        <div class="meta-left">
+                            <div class="icon-box">
+                                <span class="material-symbols-outlined">category</span>
+                            </div>
+                            <div style="flex:1;">
+                                <span class="meta-label">Genres</span>
+                                <div id="genres" class="tags">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Score -->
+                    <div class="meta-row">
+                        <div class="meta-left">
+                            <div class="icon-box">
+                                <span class="material-symbols-outlined">star</span>
+                            </div>
+                            <div>
+                                <span class="meta-label">Score</span>
+                                <span id="score" class="meta-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Not Anime Error -->
+                <div id="not-anime" class="error-view hidden">
+                    <p>No anime detected on this page.</p>
+                </div>
             </div>
         </div>
 
-        <div id="not-anime" class="error-msg hidden">
-            Not an anime page.
-        </div>
+        <!-- Sticky Footer -->
+        <div class="footer">
+            
+            <!-- ADD Button -->
+            <button id="btn-add" class="btn-main hidden">
+                <span class="material-symbols-outlined">add</span>
+                Add to Notion
+            </button>
 
-        <div id="update-panel" class="card hidden" style="border-top: 1px solid var(--border); padding-top:10px;">
-            <div class="row" style="border:none; padding:0; align-items:center;">
-                <span class="label" style="color:var(--accent)">Update</span>
-                <div style="display:flex; gap:6px; flex:1;">
-                    <select id="inp-status" class="input-tiny">
+            <!-- UPDATE Controls (Initially hidden) -->
+            <div id="update-panel" class="hidden">
+                <div class="update-controls">
+                    <select id="inp-status" class="input-select">
                         <option value="Watching">Watching</option>
                         <option value="To Watch">To Watch</option>
                         <option value="On Hold">On Hold</option>
                         <option value="Completed">Completed</option>
                         <option value="Dropped">Dropped</option>
                     </select>
-                    <input type="number" id="inp-ep" class="input-tiny" placeholder="Ep" style="width:45px;">
+                    <input type="number" id="inp-ep" class="input-num" placeholder="Ep">
+                    <button id="btn-update" class="btn-main" style="width:auto; padding:0 1.25rem;">
+                        <span class="material-symbols-outlined">save</span>
+                    </button>
                 </div>
+                <p class="footer-note">Syncing to your Notion Workspace</p>
             </div>
-            <button id="btn-update" class="btn btn-secondary" style="width:100%; margin-top:8px;">Update
-                Progress</button>
-        </div>
 
-        <div class="notion-bar hidden" id="notion-bar">
-            <span id="notion-badge" class="status-badge">—</span>
-            <button class="btn btn-primary hidden" id="btn-add">+ Add to Notion</button>
         </div>
 
     </div>
 
     <script src="popup.js"></script>
 </body>
-
 </html>

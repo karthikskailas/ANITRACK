@@ -64,6 +64,12 @@ function extractAnimeData() {
 		}
 	}
 
+	// Extract Japanese Title (Synonyms/Japanese)
+	const japaneseTitle = getInfoValue("Japanese:") || getInfoValue("Synonyms:") || null
+
+	// Extract Score (MAL Score)
+	const score = getInfoValue("MAL Score:") || null
+
 	return {
 		title,
 		coverImage,
@@ -75,6 +81,8 @@ function extractAnimeData() {
 		status,
 		studio,
 		year,
+		japaneseTitle,
+		score,
 		language: "Japanese",
 		platform: "HiAnime",
 		url: window.location.href,

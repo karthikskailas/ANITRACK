@@ -3,18 +3,26 @@ let notionPageId = null
 
 document.addEventListener("DOMContentLoaded", () => {
 	// Settings Nav
-	document.getElementById("btn-settings").onclick = () => {
-		window.location.href = "settings.html"
+	const btnSettings = document.getElementById("btn-settings")
+	if (btnSettings) {
+		btnSettings.onclick = () => {
+			window.location.href = "settings.html"
+		}
 	}
-	if (document.getElementById("btn-goto-settings")) {
-		document.getElementById("btn-goto-settings").onclick = () => {
+	
+	const btnGotoSettings = document.getElementById("btn-goto-settings")
+	if (btnGotoSettings) {
+		btnGotoSettings.onclick = () => {
 			window.location.href = "settings.html"
 		}
 	}
 
 	// Buttons
-	document.getElementById("btn-add").onclick = handleAdd
-	document.getElementById("btn-update").onclick = handleUpdate
+	const btnAdd = document.getElementById("btn-add")
+	if (btnAdd) btnAdd.onclick = handleAdd
+
+	const btnUpdate = document.getElementById("btn-update")
+	if (btnUpdate) btnUpdate.onclick = handleUpdate
 
 	// Gate Check
 	chrome.storage.local.get(["notionToken", "databaseId"], (cfg) => {
@@ -70,47 +78,87 @@ function processData(data) {
 
 	// Fill Info
 	set("title", data.title)
-	set("eps", data.totalEpisodes ?? "-")
+	set("japanese-title", data.japaneseTitle || data.title) // Fallback
+	set("eps", data.totalEpisodes ? `${data.totalEpisodes} Episodes` : "Unknown")
 	set("status", data.status ?? "-")
-	set("genres", data.genres?.length ? data.genres.join(", ") : "-")
+	set("score", data.score ? `${data.score} / 10` : "-")
 
-	// If watching, pre-fill episode input
+	// Image
+	const img = document.getElementById("hero-image")
+	if (img && data.coverImage) {
+		img.src = data.coverImage
+	}
+
+	// Genres (Tag system)
+	const genreContainer = document.getElementById("genres")
+	if (genreContainer) {
+		genreContainer.innerHTML = ""
+		if (data.genres && data.genres.length > 0) {
+			data.genres.slice(0, 3).forEach(g => { // Limit to 3 tags
+				const tag = document.createElement("span")
+				tag.className = "tag"
+				tag.textContent = g
+				genreContainer.appendChild(tag)
+			})
+		} else {
+			genreContainer.textContent = "-"
+		}
+	}
+
+	// Progress
 	if (data.isWatchPage && data.currentEp) {
 		document.getElementById("inp-ep").value = data.currentEp
+		updateProgressBar(data.currentEp, data.totalEpisodes)
 	}
 
 	searchNotion(data.title)
 }
 
+function updateProgressBar(current, total) {
+	const text = document.getElementById("progress-text")
+	const fill = document.getElementById("progress-fill")
+	
+	if (text) text.textContent = `${current} / ${total || "?"}`
+	
+	if (fill && total) {
+		const pct = Math.min(100, Math.round((current / total) * 100))
+		fill.style.width = `${pct}%`
+	}
+}
+
 function searchNotion(title) {
-	show("notion-bar")
-	setBadge("", "Searching...")
+	// Reset UI state
 	hide("btn-add")
-	hide("update-panel")
+	hide("update-panel") // Hide update controls initially
+	
+	setBadge("badge-animate", "Checking...")
 
 	chrome.runtime.sendMessage({ type: "SEARCH_NOTION", title }, (res) => {
 		if (!res || res.error) {
-			setBadge("error", "⚠ Error")
+			setBadge("badge-error", "Error")
 			return
 		}
 
 		if (res.found) {
 			notionPageId = res.pageId
-			setBadge("found", `✓ In Notion · ${res.status}`)
+			setBadge("badge-success", "In Notion")
 
 			// Show Update Panel
 			show("update-panel")
+			// Hide Add Button (already hidden)
 
 			// Pre-fill Notion data
-			document.getElementById("inp-status").value = res.status
+			const statusSelect = document.getElementById("inp-status")
+			if (statusSelect && res.status) statusSelect.value = res.status
 
 			// Only overwrite Ep input if it wasn't already detected from page
 			const epInput = document.getElementById("inp-ep")
-			if (!epInput.value && res.currentEp) {
+			if (epInput && !epInput.value && res.currentEp) {
 				epInput.value = res.currentEp
+				updateProgressBar(res.currentEp, currentAnime.totalEpisodes)
 			}
 		} else {
-			setBadge("not-found", "✦ Not in Notion yet")
+			setBadge("badge-neutral", "Not in Notion yet")
 			show("btn-add")
 		}
 	})
@@ -120,6 +168,7 @@ function searchNotion(title) {
 function handleAdd() {
 	if (!currentAnime) return
 	const btn = document.getElementById("btn-add")
+	const originalText = btn.innerHTML
 	btn.disabled = true
 	btn.textContent = "Adding..."
 
@@ -128,14 +177,16 @@ function handleAdd() {
 		(res) => {
 			if (res.success) {
 				notionPageId = res.pageId
-				setBadge("found", "✓ Added!")
+				setBadge("badge-success", "Added!")
 				hide("btn-add")
-				show("update-panel") // Allow immediate updates
+				
+				// Transition to Update state
+				show("update-panel")
 				document.getElementById("inp-status").value = "To Watch"
 			} else {
-				setBadge("error", "⚠ Failed")
+				setBadge("badge-error", "Failed")
 				btn.disabled = false
-				btn.textContent = "+ Add"
+				btn.innerHTML = originalText
 			}
 		},
 	)
@@ -144,8 +195,8 @@ function handleAdd() {
 function handleUpdate() {
 	if (!notionPageId) return
 	const btn = document.getElementById("btn-update")
-	btn.disabled = true
-	btn.textContent = "Updating..."
+	// Visual feedback on button
+	btn.style.opacity = "0.7"
 
 	const status = document.getElementById("inp-status").value
 	const ep = document.getElementById("inp-ep").value
@@ -157,12 +208,12 @@ function handleUpdate() {
 			updates: { status, currentEp: ep },
 		},
 		(res) => {
-			btn.disabled = false
-			btn.textContent = "Update Progress"
+			btn.style.opacity = "1"
 			if (res.success) {
-				setBadge("found", `✓ Updated · ${status}`)
+				setBadge("badge-success", `Updated · ${status}`)
+				updateProgressBar(ep, currentAnime.totalEpisodes)
 			} else {
-				setBadge("error", "⚠ Update Failed")
+				setBadge("badge-error", "Update Failed")
 			}
 		},
 	)
@@ -170,25 +221,44 @@ function handleUpdate() {
 
 /* ─── UI ──────────────────────────────────────── */
 function show(id) {
-	document.getElementById(id)?.classList.remove("hidden")
+	const el = document.getElementById(id)
+	if (el) el.classList.remove("hidden")
+	
+	// Special handling for flex/block restoration if needed, 
+	// but CSS handles display:none removal well enough usually.
+	if (id === "update-panel" && el) {
+		// Ensure the parent footer is visible if we want specific styling
+		// element is inside footer, so removal of hidden shows it.
+	}
 }
+
 function hide(id) {
 	document.getElementById(id)?.classList.add("hidden")
 }
+
 function set(id, val) {
 	const e = document.getElementById(id)
 	if (e) e.textContent = val
 }
+
 function setBadge(type, text) {
 	const b = document.getElementById("notion-badge")
+	const t = document.getElementById("badge-text")
 	if (b) {
-		b.className = "status-badge " + type
-		b.textContent = text
+		// Reset classes
+		b.className = "status-badge"
+		b.classList.add(type)
 	}
+	if (t) t.textContent = text
 }
+
 function showNotAnime() {
 	hide("anime-card")
-	hide("notion-bar")
+	hide("hero-image") // Hide image too if not anime
+	const h2 = document.getElementById("title")
+	if (h2) h2.textContent = "No Anime Detected"
+	
 	hide("update-panel")
+	hide("btn-add") // Ensure add button is gone
 	show("not-anime")
 }
