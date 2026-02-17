@@ -11,11 +11,23 @@ document.addEventListener("DOMContentLoaded", () => {
 			document.getElementById("f-defstatus").value = s.defaultStatus
 	})
 
+	// Toggle Password
 	document.getElementById("btn-eye").onclick = () => {
 		const inp = document.getElementById("f-token")
 		inp.type = inp.type === "password" ? "text" : "password"
 	}
 
+	// Close / Discard
+	function closeSettings() {
+		window.location.href = "popup.html"
+	}
+	const btnClose = document.getElementById("btn-close")
+	if (btnClose) btnClose.onclick = closeSettings
+	
+	const btnDiscard = document.getElementById("btn-discard")
+	if (btnDiscard) btnDiscard.onclick = closeSettings
+
+	// Save
 	document.getElementById("btn-save").onclick = () => {
 		const token = document.getElementById("f-token").value.trim()
 		const dbid = document.getElementById("f-dbid").value.trim()
@@ -42,17 +54,22 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 
 		chrome.storage.local.set(data, () => {
-			showMsg("Saved!", "ok")
+			showMsg("Settings Saved!", "ok")
 			// Redirect back to main popup after short delay
 			setTimeout(() => {
 				window.location.href = "popup.html"
-			}, 600)
+			}, 800)
 		})
 	}
 
 	function showMsg(text, type) {
 		const el = document.getElementById("msg")
 		el.textContent = text
-		el.className = "save-msg visible " + type
+		el.className = "status-toast visible " + type
+		
+		setTimeout(() => {
+			el.classList.remove("visible")
+		}, 3000)
 	}
 })
+

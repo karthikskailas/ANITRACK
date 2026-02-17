@@ -1,67 +1,115 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AniTrack Settings</title>
-    <link rel="stylesheet" href="popup.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="settings.css">
 </head>
 
 <body>
 
-    <div class="header">
-        <div class="header-left">
-            <span class="logo">⚙</span>
-            <h1>Settings</h1>
+    <!-- Settings Modal Container -->
+    <div class="settings-container">
+        <!-- Header -->
+        <header>
+            <div class="header-title-group">
+                <div class="icon-box">
+                    <span class="material-symbols-outlined">settings</span>
+                </div>
+                <h2>Settings</h2>
+            </div>
+            <button id="btn-close" class="btn-close">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </header>
+
+        <div class="settings-content">
+            <div style="padding:1.25rem;">
+                <!-- Section 1: CONNECTION -->
+                <section >
+                    <div class="section-header">
+                        <span class="section-title">Connection</span>
+                        <div class="divider"></div>
+                    </div>
+                    <div class="grid-stack">
+                        <!-- Notion Token Input -->
+                        <div class="form-group">
+                            <label>Notion Integration Token</label>
+                            <div class="input-wrapper">
+                                <input id="f-token" type="password" placeholder="secret_... or ntn_..." />
+                                <button id="btn-eye" class="btn-toggle-password">
+                                    <span class="material-symbols-outlined">visibility</span>
+                                </button>
+                            </div>
+                            <p class="help-text">Your private internal integration token for the AniTrack database.</p>
+                        </div>
+                        <!-- Database ID Input -->
+                        <div class="form-group">
+                            <label>Database ID</label>
+                            <input id="f-dbid" type="text" placeholder="e.g. 748b52f6385d4719b48f..." />
+                        </div>
+                    </div>
+                </section>
+                <!-- Section 2: DEFAULTS -->
+                <section>
+                    <div class="section-header">
+                        <span class="section-title">Defaults</span>
+                        <div class="divider"></div>
+                    </div>
+                    <div class="grid-stack grid-cols-2">
+                        <!-- Platform Name -->
+                        <div class="form-group col-span-2">
+                            <label>Platform Name</label>
+                            <div class="input-wrapper">
+                                <span class="material-symbols-outlined input-icon-left">tv</span>
+                                <input id="f-platform" class="has-icon-left" type="text" value="HiAnime" />
+                            </div>
+                        </div>
+                        <!-- Language Dropdown -->
+                        <div class="form-group">
+                            <label>Language</label>
+                            <div class="input-wrapper">
+                                <select id="f-lang">
+                                    <option value="Japanese">Japanese (Original)</option>
+                                    <option value="English">English (Dub/Sub)</option>
+                                </select>
+                                <span class="material-symbols-outlined input-icon-right">expand_more</span>
+                            </div>
+                        </div>
+                        <!-- Initial Status Dropdown -->
+                        <div class="form-group">
+                            <label>Initial Status</label>
+                            <div class="input-wrapper">
+                                <select id="f-defstatus">
+                                    <option value="To Watch">To Watch</option>
+                                    <option value="Watching">Watching</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="On Hold">On Hold</option>
+                                </select>
+                                <span class="material-symbols-outlined input-icon-right">expand_more</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Action Footer -->
+            <footer>
+                <button id="btn-discard" class="btn-ghost">Discard</button>
+                <button id="btn-save" class="btn-primary">
+                    <span class="material-symbols-outlined">save</span>
+                    Save Settings
+                </button>
+            </footer>
         </div>
-        <a href="popup.html" class="btn-icon" title="Close">✕</a>
-    </div>
 
-    <div class="settings-body">
-
-        <div class="settings-section">
-            <h2>Connection</h2>
-
-            <div class="field field-token">
-                <label>Notion Token <span class="req">*</span></label>
-                <input type="password" id="f-token" placeholder="secret_... or ntn_..." />
-                <button id="btn-eye" class="btn-toggle" title="Toggle visibility">👁</button>
-            </div>
-
-            <div class="field">
-                <label>Database ID <span class="req">*</span></label>
-                <input type="text" id="f-dbid" placeholder="32 chars (e.g. 83b2d4...)" />
-            </div>
-        </div>
-
-        <div class="settings-section">
-            <h2>Defaults</h2>
-            <div class="field">
-                <label>Platform Name</label>
-                <input type="text" id="f-platform" value="HiAnime" />
-            </div>
-            <div class="field">
-                <label>Language</label>
-                <select id="f-lang">
-                    <option value="Japanese">Japanese</option>
-                    <option value="English">English</option>
-                </select>
-            </div>
-            <div class="field">
-                <label>Initial Status</label>
-                <select id="f-defstatus">
-                    <option value="To Watch">To Watch</option>
-                    <option value="Watching">Watching</option>
-                    <option value="On Hold">On Hold</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="save-row">
-            <button class="btn btn-primary" id="btn-save">Save Settings</button>
-            <span id="msg" class="save-msg">Saved!</span>
-        </div>
-
+        <!-- Status Toast (Hidden by default) -->
+        <div id="msg" class="status-toast">Saved!</div>
     </div>
 
     <script src="settings.js"></script>

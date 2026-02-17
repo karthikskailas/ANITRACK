@@ -418,7 +418,7 @@ h2 {
     background: var(--background-dark);
     border: 1px solid var(--surface-dark);
     color: white;
-    padding: 0.875rem;
+    padding: 0 0 0 10px;
     border-radius: var(--radius);
     font-family: var(--font-std);
     font-size: 0.875rem;
