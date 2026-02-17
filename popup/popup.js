@@ -1,21 +1,16 @@
 /* ═══════════════════════════════════════════════
-   popup.js — AniTrack
+   popup.js — AniTrack (Fixed UI Logic)
 ═══════════════════════════════════════════════ */
 
 let currentAnime = null
 
 document.addEventListener("DOMContentLoaded", () => {
-	// 1. Hook up Settings Button immediately
+	// 1. Settings Navigation (Using window.location.replace for robust nav)
 	const btnSettings = document.getElementById("btn-settings")
 	if (btnSettings) {
 		btnSettings.onclick = () => {
 			window.location.href = "settings.html"
 		}
-	}
-
-	const btnAdd = document.getElementById("btn-add")
-	if (btnAdd) {
-		btnAdd.onclick = handleAdd
 	}
 
 	const btnGoto = document.getElementById("btn-goto-settings")
@@ -25,7 +20,13 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 	}
 
-	// 2. Check Storage (Setup Gate)
+	// 2. Add Button Logic
+	const btnAdd = document.getElementById("btn-add")
+	if (btnAdd) {
+		btnAdd.onclick = handleAdd
+	}
+
+	// 3. Check Settings & Start
 	chrome.storage.local.get(["notionToken", "databaseId"], (cfg) => {
 		if (!cfg.notionToken || !cfg.databaseId) {
 			show("setup-gate")
@@ -36,38 +37,35 @@ document.addEventListener("DOMContentLoaded", () => {
 		hide("setup-gate")
 		show("main-view")
 
-		// 3. Wake Background & Extract
+		// Wake background -> Extract -> Search
 		wakeBackground(() => extractAndDisplay())
 	})
 })
 
-/* ─── Wake the Service Worker ─────────────────── */
+/* ─── Core Logic ──────────────────────────────── */
+
 function wakeBackground(callback) {
-	// Sends a harmless ping to ensure background.js is running
 	chrome.runtime.sendMessage({ type: "PING" }, () => {
-		void chrome.runtime.lastError // Suppress errors
-		setTimeout(callback, 50) // Wait 50ms for wake
+		void chrome.runtime.lastError
+		setTimeout(callback, 50)
 	})
 }
 
-/* ─── Extract Data from Page ──────────────────── */
 function extractAndDisplay() {
 	chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
 		if (!tabs?.length) return
 
-		// Send message to content.js
 		chrome.tabs.sendMessage(
 			tabs[0].id,
 			{ type: "EXTRACT_ANIME" },
 			(data) => {
-				// Retry logic if content script wasn't ready
 				if (chrome.runtime.lastError) {
-					console.log("Content script sleeping... retrying.")
+					// Retry once if content script was asleep
 					setTimeout(() => {
 						chrome.tabs.sendMessage(
 							tabs[0].id,
 							{ type: "EXTRACT_ANIME" },
-							(data2) => processData(data2),
+							(d2) => processData(d2),
 						)
 					}, 500)
 					return
@@ -83,13 +81,10 @@ function processData(data) {
 		showNotAnime()
 		return
 	}
-	populateUI(data)
-	searchNotion(data.title)
-}
 
-function populateUI(data) {
 	currentAnime = data
 
+	// Fill UI
 	set("title", data.title)
 	set("eps", data.totalEpisodes ?? "N/A")
 	set("format", data.format ?? "N/A")
@@ -97,22 +92,20 @@ function populateUI(data) {
 	set("year", data.year ?? "N/A")
 	set("studio", data.studio ?? "N/A")
 	set("genres", data.genres?.length ? data.genres.join(", ") : "N/A")
+
+	searchNotion(data.title)
 }
 
-/* ─── Search Notion ───────────────────────────── */
+/* ─── Notion Interaction ──────────────────────── */
+
 function searchNotion(title) {
 	show("notion-bar")
 	setBadge("", "Searching Notion...")
-	hide("btn-add")
+	hide("btn-add") // Hide button while searching
 
 	chrome.runtime.sendMessage({ type: "SEARCH_NOTION", title }, (result) => {
-		if (chrome.runtime.lastError) {
+		if (chrome.runtime.lastError || !result) {
 			setBadge("error", "⚠ Connection failed")
-			return
-		}
-
-		if (!result) {
-			setBadge("error", "⚠ No response")
 			return
 		}
 
@@ -125,20 +118,19 @@ function searchNotion(title) {
 			setBadge("found", `✓ In Notion · ${result.status}`)
 			hide("btn-add")
 		} else {
+			// NOT FOUND -> SHOW BUTTON
 			setBadge("not-found", "✦ Not in Notion yet")
 			show("btn-add")
 		}
 	})
 }
 
-/* ─── Add to Notion ───────────────────────────── */
 function handleAdd() {
 	if (!currentAnime) return
 
 	const btn = document.getElementById("btn-add")
 	btn.disabled = true
 	btn.textContent = "Adding..."
-	setBadge("", "Adding to Notion...")
 
 	chrome.runtime.sendMessage(
 		{ type: "ADD_TO_NOTION", animeData: currentAnime },
@@ -146,16 +138,11 @@ function handleAdd() {
 			btn.disabled = false
 			btn.textContent = "+ Add to Notion"
 
-			if (chrome.runtime.lastError) {
-				setBadge("error", "⚠ Connection failed")
-				return
-			}
-
-			if (result.error) {
-				setBadge("error", `⚠ ${result.error}`)
-			} else {
+			if (result && result.success) {
 				setBadge("found", `✓ Added · ${result.status}`)
-				hide("btn-add")
+				hide("btn-add") // Hide button on success
+			} else {
+				setBadge("error", `⚠ ${result?.error || "Error"}`)
 			}
 		},
 	)
@@ -168,10 +155,11 @@ function show(id) {
 function hide(id) {
 	document.getElementById(id)?.classList.add("hidden")
 }
-function set(id, text) {
+function set(id, val) {
 	const el = document.getElementById(id)
-	if (el) el.textContent = text
+	if (el) el.textContent = val
 }
+
 function setBadge(type, text) {
 	const b = document.getElementById("notion-badge")
 	if (b) {
@@ -179,6 +167,7 @@ function setBadge(type, text) {
 		b.textContent = text
 	}
 }
+
 function showNotAnime() {
 	hide("anime-card")
 	hide("notion-bar")

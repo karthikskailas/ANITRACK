@@ -3,79 +3,68 @@
 
 <head>
     <meta charset="UTF-8" />
-    <title>AniTrack</title>
+    <title>AniTrack Settings</title>
     <link rel="stylesheet" href="popup.css" />
 </head>
 
 <body>
 
-    <!-- ── Header ──────────────────────────────── -->
     <div class="header">
         <div class="header-left">
-            <span class="logo">⛩</span>
-            <h1>AniTrack</h1>
+            <span class="logo">⚙</span>
+            <h1>Settings</h1>
         </div>
-        <button class="btn-icon" id="btn-settings" title="Settings">⚙</button>
+        <a href="popup.html" class="btn-icon" title="Close">✕</a>
     </div>
 
-    <!-- ── Setup Gate ──────────────────────────── -->
-    <div id="setup-gate" class="setup-gate hidden">
-        <div class="gate-icon">🔧</div>
-        <h2>Setup Required</h2>
-        <p>Connect AniTrack to your Notion database<br>to start tracking anime.</p>
-        <button class="btn btn-primary" id="btn-goto-settings">Open Settings</button>
-    </div>
+    <div class="settings-body">
 
-    <!-- ── Main View ───────────────────────────── -->
-    <div id="main-view" class="hidden">
+        <div class="settings-section">
+            <h2>Connection</h2>
 
-        <!-- Anime data card -->
-        <div class="card" id="anime-card">
-            <div class="row">
-                <span class="label">Title</span>
-                <span id="title" class="value">Loading...</span>
+            <div class="field field-token">
+                <label>Notion Token <span class="req">*</span></label>
+                <input type="password" id="f-token" placeholder="secret_... or ntn_..." />
+                <button id="btn-eye" class="btn-toggle" title="Toggle visibility">👁</button>
             </div>
-            <div class="row">
-                <span class="label">Episodes</span>
-                <span id="eps" class="value">-</span>
-            </div>
-            <div class="row">
-                <span class="label">Format</span>
-                <span id="format" class="value">-</span>
-            </div>
-            <div class="row">
-                <span class="label">Status</span>
-                <span id="status" class="value">-</span>
-            </div>
-            <div class="row">
-                <span class="label">Year</span>
-                <span id="year" class="value">-</span>
-            </div>
-            <div class="row">
-                <span class="label">Studio</span>
-                <span id="studio" class="value">-</span>
-            </div>
-            <div class="row">
-                <span class="label">Genres</span>
-                <span id="genres" class="value">-</span>
+
+            <div class="field">
+                <label>Database ID <span class="req">*</span></label>
+                <input type="text" id="f-dbid" placeholder="32 chars (e.g. 83b2d4...)" />
             </div>
         </div>
 
-        <!-- Not an anime page message -->
-        <div id="not-anime" class="error-msg hidden">
-            Not an anime detail page.<br>
-            <span style="color:#333">Open an anime page on HiAnime.</span>
+        <div class="settings-section">
+            <h2>Defaults</h2>
+            <div class="field">
+                <label>Platform Name</label>
+                <input type="text" id="f-platform" value="HiAnime" />
+            </div>
+            <div class="field">
+                <label>Language</label>
+                <select id="f-lang">
+                    <option value="Japanese">Japanese</option>
+                    <option value="English">English</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Initial Status</label>
+                <select id="f-defstatus">
+                    <option value="To Watch">To Watch</option>
+                    <option value="Watching">Watching</option>
+                    <option value="On Hold">On Hold</option>
+                </select>
+            </div>
         </div>
 
-        <!-- Notion action bar — shown after Notion search -->
-        <div class="notion-bar hidden" id="notion-bar">
-            <span id="notion-badge" class="status-badge">—</span>
-            <button class="btn btn-primary hidden" id="btn-add">+ Add to Notion</button>
+        <div class="save-row">
+            <button class="btn btn-primary" id="btn-save">Save Settings</button>
+            <span id="msg" class="save-msg">Saved!</span>
         </div>
 
     </div>
 
-    <script src="popup.js"></script>
+    <script src="settings.js"></script>
 </body>
 
 </html>
