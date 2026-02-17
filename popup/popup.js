@@ -24,6 +24,10 @@ document.addEventListener("DOMContentLoaded", () => {
 	const btnUpdate = document.getElementById("btn-update")
 	if (btnUpdate) btnUpdate.onclick = handleUpdate
 
+	const btnWatch = document.getElementById("btn-watch")
+	if (btnWatch) btnWatch.onclick = handleWatch
+
+
 	// Gate Check
 	chrome.storage.local.get(["notionToken", "databaseId"], (cfg) => {
 		if (!cfg.notionToken || !cfg.databaseId) {
@@ -129,6 +133,7 @@ function updateProgressBar(current, total) {
 function searchNotion(title) {
 	// Reset UI state
 	hide("btn-add")
+	hide("btn-watch")
 	hide("update-panel") // Hide update controls initially
 	
 	setBadge("badge-animate", "Checking...")
@@ -143,11 +148,16 @@ function searchNotion(title) {
 			notionPageId = res.pageId
 			setBadge("badge-success", "In Notion")
 
-			// Show Update Panel
-			show("update-panel")
-			// Hide Add Button (already hidden)
+			// Intelligent UI Logic
+			if (currentAnime.uiState === "WATCHING") {
+				// User is watching -> Show Update Controls
+				show("update-panel")
+			} else {
+				// User is browsing -> Show Watch Button (to resume)
+				show("btn-watch")
+			}
 
-			// Pre-fill Notion data
+			// Pre-fill Notion data for update panel (even if hidden, good to have ready)
 			const statusSelect = document.getElementById("inp-status")
 			if (statusSelect && res.status) statusSelect.value = res.status
 
@@ -157,12 +167,17 @@ function searchNotion(title) {
 				epInput.value = res.currentEp
 				updateProgressBar(res.currentEp, currentAnime.totalEpisodes)
 			}
+			
+			// Store notion data for watch redirection
+			currentAnime.notionData = res
+
 		} else {
 			setBadge("badge-neutral", "Not in Notion yet")
 			show("btn-add")
 		}
 	})
 }
+
 
 /* ─── Actions ─────────────────────────────────── */
 function handleAdd() {
@@ -218,6 +233,41 @@ function handleUpdate() {
 		},
 	)
 }
+
+function handleWatch() {
+	if (!currentAnime) return
+	
+	// Priority 1: Use the "Watch Now" button href from the page if available
+	if (currentAnime.watchNowHref) {
+		let targetUrl = currentAnime.watchNowHref
+		// If relative path, prepend origin
+		if (targetUrl.startsWith("/")) {
+			const origin = new URL(currentAnime.url).origin
+			targetUrl = origin + targetUrl
+		}
+		chrome.tabs.create({ url: targetUrl })
+		return
+	}
+
+	// Priority 2: Fallback logic (append ep param)
+	if (currentAnime.notionData) {
+		const targetEp = currentAnime.notionData.currentEp || 1
+		let nextUrl = currentAnime.url
+		if (!nextUrl.includes("ep=")) {
+			if (nextUrl.includes("?")) {
+				nextUrl += `&ep=${targetEp}`
+			} else {
+				nextUrl += `?ep=${targetEp}`
+			}
+		}
+		chrome.tabs.create({ url: nextUrl })
+	} else {
+		// Just open current url
+		chrome.tabs.create({ url: currentAnime.url })
+	}
+}
+
+
 
 /* ─── UI ──────────────────────────────────────── */
 function show(id) {

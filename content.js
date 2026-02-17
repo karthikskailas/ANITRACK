@@ -7,6 +7,14 @@ function getText(el) {
 
 function extractAnimeData() {
 	const isWatchPage = window.location.href.includes("/watch/")
+	const hasEpParam = window.location.href.includes("ep=")
+
+	// Determine UI State based on URL
+	let uiState = "BROWSING"
+	if (hasEpParam) {
+		uiState = "WATCHING"
+	}
+
 
 	const titleEl = document.querySelector(
 		".film-name.dynamic-name, .film-name .dynamic-name",
@@ -70,6 +78,11 @@ function extractAnimeData() {
 	// Extract Score (MAL Score)
 	const score = getInfoValue("MAL Score:") || null
 
+	// Extract Watch Now Link (for Continue Watching)
+	const watchNowEl = document.querySelector(".btn.btn-play") || document.querySelector("a.btn-play")
+	const watchNowHref = watchNowEl ? watchNowEl.getAttribute("href") : null
+
+
 	return {
 		title,
 		coverImage,
@@ -87,6 +100,8 @@ function extractAnimeData() {
 		platform: "HiAnime",
 		url: window.location.href,
 		isWatchPage,
+		uiState,
+		watchNowHref
 	}
 }
 

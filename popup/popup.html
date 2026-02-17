@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AniTrack Extension</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1"
+        rel="stylesheet" />
     <link rel="stylesheet" href="popup.css">
 </head>
+
 <body>
 
     <!-- Setup Gate (Hidden by default, shown if no config) -->
@@ -20,7 +23,7 @@
 
     <!-- Main View -->
     <div id="main-view" class="hidden">
-        
+
         <!-- Header -->
         <header>
             <div class="brand">
@@ -36,12 +39,12 @@
 
         <!-- Scrollable Content -->
         <div style="flex: 1; overflow-y: auto;">
-            
+
             <!-- Hero Image -->
             <div class="hero">
                 <div class="hero-overlay"></div>
                 <img id="hero-image" src="" alt="Anime Cover" />
-                
+
                 <!-- Status Badge -->
                 <div id="notion-badge" class="status-badge badge-neutral">
                     <span class="badge-dot"></span>
@@ -57,7 +60,7 @@
 
                 <!-- Metadata Grid -->
                 <div id="anime-card" class="meta-grid">
-                    
+
                     <!-- Episodes -->
                     <div class="meta-row">
                         <div class="meta-left">
@@ -71,11 +74,11 @@
                         </div>
                         <!-- Progress Bar (Visual only for now, logic in JS) -->
                         <div class="progress-container">
-                             <!-- We can populate this dynamically if we have currentEp -->
-                             <span id="progress-text" class="progress-text"></span>
-                             <div class="progress-track">
-                                 <div id="progress-fill" class="progress-fill"></div>
-                             </div>
+                            <!-- We can populate this dynamically if we have currentEp -->
+                            <span id="progress-text" class="progress-text"></span>
+                            <div class="progress-track">
+                                <div id="progress-fill" class="progress-fill"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -131,12 +134,19 @@
 
         <!-- Sticky Footer -->
         <div class="footer">
-            
+
             <!-- ADD Button -->
             <button id="btn-add" class="btn-main hidden">
                 <span class="material-symbols-outlined">add</span>
                 Add to Notion
             </button>
+
+            <!-- WATCH Button (For browsing state) -->
+            <button id="btn-watch" class="btn-main hidden" style="background: var(--surface-dark); color: white;">
+                <span class="material-symbols-outlined">play_circle</span>
+                Continue Watching
+            </button>
+
 
             <!-- UPDATE Controls (Initially hidden) -->
             <div id="update-panel" class="hidden">
@@ -162,4 +172,5 @@
 
     <script src="popup.js"></script>
 </body>
+
 </html>
