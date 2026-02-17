@@ -26,6 +26,27 @@ body {
     overflow-x: hidden;
 }
 
+/* Premium Scrollbar */
+::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 99px;
+    transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+
 /* Header */
 header {
     display: flex;
@@ -138,27 +159,45 @@ h1 {
     border: 1px solid rgba(245, 165, 36, 0.2);
     color: var(--primary);
 }
-.badge-neutral .badge-dot { background: var(--primary); }
+
+.badge-neutral .badge-dot {
+    background: var(--primary);
+}
 
 .badge-success {
     background: rgba(34, 197, 94, 0.1);
     border: 1px solid rgba(34, 197, 94, 0.2);
     color: #4ade80;
 }
-.badge-success .badge-dot { background: #4ade80; }
+
+.badge-success .badge-dot {
+    background: #4ade80;
+}
 
 .badge-error {
     background: rgba(239, 68, 68, 0.1);
     border: 1px solid rgba(239, 68, 68, 0.2);
     color: #f87171;
 }
-.badge-error .badge-dot { background: #f87171; }
 
-.badge-animate { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.badge-error .badge-dot {
+    background: #f87171;
+}
+
+.badge-animate {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
 
 @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: .5; }
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: .5;
+    }
 }
 
 /* Content Body */
@@ -263,7 +302,8 @@ h2 {
     height: 100%;
     background: var(--primary);
     border-radius: 9999px;
-    width: 0%; /* Dynamic */
+    width: 0%;
+    /* Dynamic */
 }
 
 /* Tags */
@@ -330,8 +370,15 @@ h2 {
 }
 
 /* Utilities */
-.hidden { display: none !important; }
-.error-view { padding: 2rem; text-align: center; color: var(--text-muted); }
+.hidden {
+    display: none !important;
+}
+
+.error-view {
+    padding: 2rem;
+    text-align: center;
+    color: var(--text-muted);
+}
 
 /* Setup Gate */
 .setup-gate {
@@ -343,7 +390,12 @@ h2 {
     justify-content: center;
     height: 100vh;
 }
-.setup-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+.setup-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
 .btn-secondary {
     background: var(--surface-dark);
     color: white;
@@ -361,7 +413,8 @@ h2 {
     width: 100%;
 }
 
-.input-select, .input-num {
+.input-select,
+.input-num {
     background: var(--background-dark);
     border: 1px solid var(--surface-dark);
     color: white;
@@ -370,9 +423,20 @@ h2 {
     font-family: var(--font-std);
     font-size: 0.875rem;
     outline: none;
-    height: 46px; /* Match button height roughly */
+    height: 46px;
+    /* Match button height roughly */
 }
 
-.input-select { flex: 1; }
-.input-num { width: 3.5rem; text-align: center; }
-.input-select:focus, .input-num:focus { border-color: var(--primary); }
+.input-select {
+    flex: 1;
+}
+
+.input-num {
+    width: 3.5rem;
+    text-align: center;
+}
+
+.input-select:focus,
+.input-num:focus {
+    border-color: var(--primary);
+}
