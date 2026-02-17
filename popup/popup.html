@@ -20,7 +20,6 @@
     <div id="setup-gate" class="setup-gate hidden">
         <div class="gate-icon">🔧</div>
         <h2>Setup Required</h2>
-        <p>Connect AniTrack to your Notion database<br>to start tracking anime.</p>
         <button class="btn btn-primary" id="btn-goto-settings">Open Settings</button>
     </div>
 
@@ -36,20 +35,8 @@
                 <span id="eps" class="value">-</span>
             </div>
             <div class="row">
-                <span class="label">Format</span>
-                <span id="format" class="value">-</span>
-            </div>
-            <div class="row">
                 <span class="label">Status</span>
                 <span id="status" class="value">-</span>
-            </div>
-            <div class="row">
-                <span class="label">Year</span>
-                <span id="year" class="value">-</span>
-            </div>
-            <div class="row">
-                <span class="label">Studio</span>
-                <span id="studio" class="value">-</span>
             </div>
             <div class="row">
                 <span class="label">Genres</span>
@@ -58,13 +45,29 @@
         </div>
 
         <div id="not-anime" class="error-msg hidden">
-            Not an anime detail page.<br>
-            <span style="color:#444">Open an anime page on HiAnime.</span>
+            Not an anime page.
+        </div>
+
+        <div id="update-panel" class="card hidden" style="border-top: 1px solid var(--border); padding-top:10px;">
+            <div class="row" style="border:none; padding:0; align-items:center;">
+                <span class="label" style="color:var(--accent)">Update</span>
+                <div style="display:flex; gap:6px; flex:1;">
+                    <select id="inp-status" class="input-tiny">
+                        <option value="Watching">Watching</option>
+                        <option value="To Watch">To Watch</option>
+                        <option value="On Hold">On Hold</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Dropped">Dropped</option>
+                    </select>
+                    <input type="number" id="inp-ep" class="input-tiny" placeholder="Ep" style="width:45px;">
+                </div>
+            </div>
+            <button id="btn-update" class="btn btn-secondary" style="width:100%; margin-top:8px;">Update
+                Progress</button>
         </div>
 
         <div class="notion-bar hidden" id="notion-bar">
             <span id="notion-badge" class="status-badge">—</span>
-
             <button class="btn btn-primary hidden" id="btn-add">+ Add to Notion</button>
         </div>
 

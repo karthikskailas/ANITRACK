@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════
-   background.js — AniTrack
-   Fixed: Language is now multi_select
+   background.js — AniTrack Phase 6
+   Fixed: Adds Cover Image & Page Content
 ═══════════════════════════════════════════════ */
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -9,7 +9,6 @@ chrome.runtime.onInstalled.addListener(() => {
 
 /* ─── Message Router ──────────────────────────── */
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-	// CRITICAL: return true must be at the TOP LEVEL
 	if (msg.type === "PING") {
 		sendResponse({ pong: true })
 	} else if (msg.type === "SEARCH_NOTION") {
@@ -18,6 +17,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 			.catch((err) => sendResponse({ error: String(err) }))
 	} else if (msg.type === "ADD_TO_NOTION") {
 		handleAdd(msg.animeData)
+			.then(sendResponse)
+			.catch((err) => sendResponse({ error: String(err) }))
+	} else if (msg.type === "UPDATE_NOTION") {
+		handleUpdate(msg.pageId, msg.updates)
 			.then(sendResponse)
 			.catch((err) => sendResponse({ error: String(err) }))
 	} else {
@@ -29,9 +32,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 /* ─── SEARCH ──────────────────────────────────── */
 async function handleSearch(title) {
 	const s = await getSettings()
-	if (!s.notionToken || !s.databaseId) {
-		return { error: "missing_settings" }
-	}
+	if (!s.notionToken || !s.databaseId) return { error: "missing_settings" }
 
 	const titleProp = s.notionTitleProp || "Title"
 
@@ -40,119 +41,123 @@ async function handleSearch(title) {
 		s.notionToken,
 		"POST",
 		{
-			filter: {
-				property: titleProp,
-				title: { contains: title },
-			},
+			filter: { property: titleProp, title: { contains: title } },
 			page_size: 1,
 		},
 	)
 
 	const data = await res.json()
-
-	if (!res.ok) {
-		console.error("Notion search error:", data)
-		return { error: data.message || "notion_error" }
-	}
-
-	if (data.results.length === 0) {
-		return { found: false }
-	}
+	if (!res.ok) return { error: data.message || "notion_error" }
+	if (data.results.length === 0) return { found: false }
 
 	const page = data.results[0]
 	const statusProp = s.notionStatusProp || "Status"
 	const status = page.properties[statusProp]?.select?.name || "Unknown"
-	const pageId = page.id
 
-	return { found: true, status, pageId }
+	// Read Current Episode
+	const currentEp = page.properties["Current Ep"]?.number || 0
+
+	return { found: true, status, pageId: page.id, currentEp }
 }
 
-/* ─── ADD ─────────────────────────────────────── */
+/* ─── ADD (Updated for Images) ────────────────── */
 async function handleAdd(anime) {
 	const s = await getSettings()
-	if (!s.notionToken || !s.databaseId) {
-		return { error: "missing_settings" }
-	}
+	if (!s.notionToken || !s.databaseId) return { error: "missing_settings" }
 
 	const platform = anime.platform || s.defaultPlatform || "HiAnime"
 	const language = anime.language || s.defaultLanguage || "Japanese"
 	const status = s.defaultStatus || "To Watch"
 
-	// Build Properties
+	// 1. Build Properties
 	const properties = {}
+	properties["Title"] = { title: [{ text: { content: anime.title } }] }
+	properties["Status"] = { select: { name: status } }
 
-	// 1. Title
-	properties["Title"] = {
-		title: [{ text: { content: anime.title } }],
-	}
-
-	// 2. Status
-	properties["Status"] = {
-		select: { name: status },
-	}
-
-	// 3. Genre (Multi-select)
-	if (anime.genres && anime.genres.length > 0) {
+	if (anime.genres?.length)
 		properties["Genre"] = {
 			multi_select: anime.genres.map((g) => ({ name: g })),
 		}
-	}
-
-	// 4. Year (Number)
-	if (anime.year) {
-		properties["Year"] = { number: anime.year }
-	}
-
-	// 5. Total Episodes (Number)
-	if (anime.totalEpisodes) {
+	if (anime.year) properties["Year"] = { number: anime.year }
+	if (anime.totalEpisodes)
 		properties["Total Eps"] = { number: anime.totalEpisodes }
-	}
+	if (platform) properties["Platform"] = { select: { name: platform } }
+	if (anime.format) properties["Format"] = { select: { name: anime.format } }
+	if (language)
+		properties["Language"] = { multi_select: [{ name: language }] }
 
-	// 6. Platform (Select)
-	if (platform) {
-		properties["Platform"] = { select: { name: platform } }
-	}
-
-	// 7. Format (Select)
-	if (anime.format) {
-		properties["Format"] = { select: { name: anime.format } }
-	}
-
-	// 8. Language (FIXED: Now Multi-select)
-	if (language) {
-		properties["Language"] = {
-			multi_select: [{ name: language }], // <--- This was the fix
-		}
-	}
-
-	// 9. Seasons (Number)
 	properties["Seasons"] = { number: 1 }
+	properties["Current Ep"] = { number: 0 }
 
-	console.log("AniTrack Adding:", properties)
+	// 2. Build Payload with Cover & Content
+	const bodyPayload = {
+		parent: { database_id: s.databaseId },
+		properties,
+		// Set the page icon (emoji)
+		icon: { type: "emoji", emoji: "⛩️" },
+	}
+
+	// If we extracted an image, add it as Cover and Page Content
+	if (anime.coverImage) {
+		// Page Cover (Top of page)
+		bodyPayload.cover = {
+			type: "external",
+			external: { url: anime.coverImage },
+		}
+
+		// Page Content (Inside the page body)
+		bodyPayload.children = [
+			{
+				object: "block",
+				type: "image",
+				image: {
+					type: "external",
+					external: { url: anime.coverImage },
+				},
+			},
+		]
+	}
 
 	const res = await notionFetch(
 		"https://api.notion.com/v1/pages",
 		s.notionToken,
 		"POST",
-		{
-			parent: { database_id: s.databaseId },
-			properties,
-		},
+		bodyPayload,
 	)
 
 	const data = await res.json()
-
 	if (!res.ok) {
-		console.error("Notion add error:", data)
-		// Extract specific error message from Notion response if possible
-		const msg = data.message || "add_failed"
-		return { error: msg }
+		console.error("Notion Add Failed:", data)
+		return { error: data.message || "add_failed" }
 	}
 
 	return { success: true, pageId: data.id, status }
 }
 
-/* ─── Helper ──────────────────────────────────── */
+/* ─── UPDATE ──────────────────────────────────── */
+async function handleUpdate(pageId, updates) {
+	const s = await getSettings()
+
+	const properties = {}
+	if (updates.status)
+		properties["Status"] = { select: { name: updates.status } }
+	if (updates.currentEp !== undefined)
+		properties["Current Ep"] = { number: Number(updates.currentEp) }
+
+	const res = await notionFetch(
+		`https://api.notion.com/v1/pages/${pageId}`,
+		s.notionToken,
+		"PATCH",
+		{ properties },
+	)
+
+	const data = await res.json()
+	if (!res.ok) return { error: data.message || "update_failed" }
+
+	return { success: true, status: updates.status }
+}
+
+/* ─── Helpers ─────────────────────────────────── */
 function notionFetch(url, token, method, body) {
 	return fetch(url, {
 		method,
