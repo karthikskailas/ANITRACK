@@ -1,0 +1,89 @@
+/* ─── reset & base ────────────────────────────── */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    width: 280px;
+    min-height: 180px;
+    background: #0f0f13;
+    color: #e8e0d5;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13px;
+    padding: 0 0 12px;
+}
+
+/* ─── header ─────────────────────────────────── */
+header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1a1a24;
+    padding: 10px 14px;
+    border-bottom: 1px solid #2e2e40;
+}
+
+.logo {
+    font-size: 18px;
+}
+
+h1 {
+    font-size: 15px;
+    font-weight: normal;
+    letter-spacing: 0.12em;
+    color: #c9a96e;
+    text-transform: uppercase;
+}
+
+/* ─── data card ──────────────────────────────── */
+.card {
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    border-bottom: 1px solid #1e1e28;
+    padding-bottom: 5px;
+}
+
+.row:last-child {
+    border-bottom: none;
+}
+
+.label {
+    flex-shrink: 0;
+    width: 62px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5a5a7a;
+}
+
+.value {
+    color: #e8e0d5;
+    font-size: 12px;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+/* ─── error state ────────────────────────────── */
+.error {
+    padding: 14px;
+    color: #7a5a5a;
+    font-size: 12px;
+    text-align: center;
+    font-style: italic;
+}
+
+.hidden {
+    display: none;
+}
