@@ -1,9 +1,4 @@
-/* ═══════════════════════════════════════════════
-   settings.js — AniTrack
-═══════════════════════════════════════════════ */
-
 document.addEventListener("DOMContentLoaded", () => {
-	// 1. Load existing settings
 	chrome.storage.local.get(null, (s) => {
 		if (s.notionToken)
 			document.getElementById("f-token").value = s.notionToken
@@ -16,24 +11,20 @@ document.addEventListener("DOMContentLoaded", () => {
 			document.getElementById("f-defstatus").value = s.defaultStatus
 	})
 
-	// 2. Toggle Token Visibility
 	document.getElementById("btn-eye").onclick = () => {
 		const inp = document.getElementById("f-token")
 		inp.type = inp.type === "password" ? "text" : "password"
 	}
 
-	// 3. Save Logic
 	document.getElementById("btn-save").onclick = () => {
 		const token = document.getElementById("f-token").value.trim()
 		const dbid = document.getElementById("f-dbid").value.trim()
 
-		// Validation
 		if (!token) return showMsg("Token required", "fail")
 		if (!token.startsWith("secret_") && !token.startsWith("ntn_")) {
 			return showMsg("Token must start with secret_ or ntn_", "fail")
 		}
 
-		// Clean DB ID (remove dashes)
 		const cleanId = dbid.replace(/[-\s]/g, "")
 		if (cleanId.length !== 32) {
 			return showMsg(

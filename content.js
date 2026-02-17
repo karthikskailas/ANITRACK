@@ -8,7 +8,6 @@ function getText(el) {
 function extractAnimeData() {
 	const isWatchPage = window.location.href.includes("/watch/")
 
-	// Improved title selector that works on both pages
 	const titleEl = document.querySelector(
 		".film-name.dynamic-name, .film-name .dynamic-name",
 	)
@@ -52,7 +51,6 @@ function extractAnimeData() {
 	const yearMatch = aired?.match(/\d{4}/)
 	const year = yearMatch ? Number(yearMatch[0]) : null
 
-	// Watch Page: Get Active Episode
 	let currentEp = null
 	if (isWatchPage) {
 		const activeEpEl = document.querySelector(
@@ -70,7 +68,7 @@ function extractAnimeData() {
 		title,
 		coverImage,
 		totalEpisodes,
-		currentEp, // This sends the episode number to the popup
+		currentEp,
 		format,
 		duration,
 		genres,

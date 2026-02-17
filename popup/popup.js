@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════
-   popup.js — AniTrack Phase 5
-   Added: Update Logic & Watch Detection
-═══════════════════════════════════════════════ */
-
 let currentAnime = null
 let notionPageId = null
 
@@ -87,7 +82,6 @@ function processData(data) {
 	searchNotion(data.title)
 }
 
-/* ─── Search ──────────────────────────────────── */
 function searchNotion(title) {
 	show("notion-bar")
 	setBadge("", "Searching...")

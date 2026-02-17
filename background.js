@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════
    background.js — AniTrack Phase 6
-   Fixed: Adds Cover Image & Page Content
+   Fixed: Title Link & Force Format "Anime"
 ═══════════════════════════════════════════════ */
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -60,7 +60,7 @@ async function handleSearch(title) {
 	return { found: true, status, pageId: page.id, currentEp }
 }
 
-/* ─── ADD (Updated for Images) ────────────────── */
+/* ─── ADD (Fixed Title Link & Format) ─────────── */
 async function handleAdd(anime) {
 	const s = await getSettings()
 	if (!s.notionToken || !s.databaseId) return { error: "missing_settings" }
@@ -71,7 +71,19 @@ async function handleAdd(anime) {
 
 	// 1. Build Properties
 	const properties = {}
-	properties["Title"] = { title: [{ text: { content: anime.title } }] }
+
+	// LINKED TITLE: This makes the text clickable
+	properties["Title"] = {
+		title: [
+			{
+				text: {
+					content: anime.title,
+					link: { url: anime.url }, // <--- The magic link
+				},
+			},
+		],
+	}
+
 	properties["Status"] = { select: { name: status } }
 
 	if (anime.genres?.length)
@@ -82,7 +94,10 @@ async function handleAdd(anime) {
 	if (anime.totalEpisodes)
 		properties["Total Eps"] = { number: anime.totalEpisodes }
 	if (platform) properties["Platform"] = { select: { name: platform } }
-	if (anime.format) properties["Format"] = { select: { name: anime.format } }
+
+	// FORCE FORMAT TO "Anime" (Overriding 'TV', 'Movie' etc.)
+	properties["Format"] = { select: { name: "Anime" } }
+
 	if (language)
 		properties["Language"] = { multi_select: [{ name: language }] }
 
@@ -93,19 +108,14 @@ async function handleAdd(anime) {
 	const bodyPayload = {
 		parent: { database_id: s.databaseId },
 		properties,
-		// Set the page icon (emoji)
 		icon: { type: "emoji", emoji: "⛩️" },
 	}
 
-	// If we extracted an image, add it as Cover and Page Content
 	if (anime.coverImage) {
-		// Page Cover (Top of page)
 		bodyPayload.cover = {
 			type: "external",
 			external: { url: anime.coverImage },
 		}
-
-		// Page Content (Inside the page body)
 		bodyPayload.children = [
 			{
 				object: "block",

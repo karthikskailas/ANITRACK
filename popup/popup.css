@@ -1,9 +1,3 @@
-/* ═══════════════════════════════════════════════
-   popup.css — AniTrack
-   Shared styles for popup.html + settings.html
-═══════════════════════════════════════════════ */
-
-/* ─── CSS Variables ───────────────────────────── */
 :root {
     --bg: #0c0c10;
     --bg-card: #13131a;
@@ -20,7 +14,6 @@
     --font-mono: "Courier New", Courier, monospace;
 }
 
-/* ─── Reset ───────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -37,7 +30,6 @@ body {
     font-size: 12.5px;
 }
 
-/* ─── Header ──────────────────────────────────── */
 .header {
     display: flex;
     align-items: center;
@@ -65,7 +57,6 @@ body {
     color: var(--accent);
 }
 
-/* icon button (gear, close) */
 .btn-icon {
     background: none;
     border: none;
@@ -84,7 +75,6 @@ body {
     background: var(--bg-input);
 }
 
-/* ─── Buttons ─────────────────────────────────── */
 .btn {
     padding: 7px 14px;
     border-radius: var(--radius);
@@ -121,7 +111,6 @@ body {
     color: var(--accent);
 }
 
-/* ─── Setup Gate ──────────────────────────────── */
 .setup-gate {
     padding: 24px 16px;
     text-align: center;
@@ -147,7 +136,6 @@ body {
     margin-bottom: 16px;
 }
 
-/* ─── Anime Data Card ─────────────────────────── */
 .card {
     padding: 10px 14px;
     display: flex;
@@ -183,7 +171,6 @@ body {
     word-break: break-word;
 }
 
-/* ─── Notion Status Bar ───────────────────────── */
 .notion-bar {
     display: flex;
     align-items: center;
@@ -219,7 +206,6 @@ body {
     border: 1px solid #5a2020;
 }
 
-/* ─── Error / Not-anime message ───────────────── */
 .error-msg {
     padding: 16px 14px;
     color: var(--text-muted);
@@ -229,7 +215,6 @@ body {
     line-height: 1.6;
 }
 
-/* ─── Settings Body ───────────────────────────── */
 .settings-body {
     padding: 14px;
     display: flex;
@@ -253,7 +238,6 @@ body {
     border-bottom: 1px solid var(--border);
 }
 
-/* ─── Form Fields ─────────────────────────────── */
 .field {
     display: flex;
     flex-direction: column;
@@ -289,7 +273,6 @@ body {
     color: var(--text-muted);
 }
 
-/* token field with eye toggle */
 .field-token {
     position: relative;
 }
@@ -316,12 +299,10 @@ body {
     color: var(--accent);
 }
 
-/* required star */
 .req {
     color: var(--red);
 }
 
-/* save row */
 .save-row {
     display: flex;
     align-items: center;
@@ -348,7 +329,6 @@ body {
     color: var(--red);
 }
 
-/* ─── Utility ─────────────────────────────────── */
 .hidden {
     display: none !important;
 }
