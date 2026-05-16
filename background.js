@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════
-   background.js — AniTrack Phase 6
-   Fixed: Title Link & Force Format "Anime"
-═══════════════════════════════════════════════ */
-
 chrome.runtime.onInstalled.addListener(() => {
 	console.log("AniTrack installed ✅")
 })

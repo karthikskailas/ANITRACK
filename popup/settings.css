@@ -258,12 +258,14 @@ input.has-icon-left {
 
 .btn-toggle-password {
     position: absolute;
-    right: 1rem;
+    right: 9px;
+    top: 14px;
     background: none;
     border: none;
     color: var(--text-muted);
     cursor: pointer;
     transition: color 0.2s;
+    background: #0f172a;
 }
 
 .btn-toggle-password:hover {

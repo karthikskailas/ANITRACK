@@ -4,8 +4,14 @@
 	"description": "Track anime progress and sync with Notion",
 	"version": "0.2.0",
 
+	"icons": {
+		"16": "asset/logo.png",
+		"48": "asset/logo.png",
+		"128": "asset/logo.png"
+	},
 	"action": {
-		"default_popup": "popup/popup.html"
+		"default_popup": "popup/popup.html",
+		"default_icon": "asset/logo.png"
 	},
 
 	"background": {
